@@ -59,3 +59,6 @@
  .az-row > .btn::after{content:"";position:absolute;inset:0}
 }
 @media (prefers-reduced-motion:reduce){.mc-ic::before,.mc-ic::after{transition:none}}
+
+/* v40: no visible scrollbars on phones */
+@media (max-width:640px){html,body{scrollbar-width:none;-ms-overflow-style:none}html::-webkit-scrollbar,body::-webkit-scrollbar{display:none;width:0;height:0}}
