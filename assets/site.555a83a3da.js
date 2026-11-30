@@ -179,68 +179,16 @@ const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches,FAQ=[["Top q
   if (MQ.addEventListener) MQ.addEventListener('change', function(e){ apply(e.matches); });
 })();
 
-/* v41: better member-benefit slider on phones: arrows, counter, tappable dots, one card per swipe, gentle first-view hint */
+/* v42: on phones, member benefits are a simple tappable list instead of a slider */
 (function(){
-  var MQ = window.matchMedia('(max-width: 640px)');
-  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
-  function setup(track){
-    if (track.dataset.nav) return;
-    var dots = track.nextElementSibling;
-    if (!dots || !dots.classList.contains('swipe-dots') || dots.closest('.sw-ctl')) return;
-    track.dataset.nav = 1;
-    var cards = [].slice.call(track.children), n = cards.length;
-    var label = (track.getAttribute('aria-label') || 'Slides').replace(/,.*$/, '');
-    var nav = document.createElement('div'); nav.className = 'sw-nav';
-    nav.innerHTML =
-      '<button type="button" class="sw-arr sw-prev" aria-label="Previous ' + label.toLowerCase() + ' card"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>' +
-      '<span class="sw-count" aria-live="polite"><b>1</b> / ' + n + '</span>' +
-      '<button type="button" class="sw-arr sw-next" aria-label="Next ' + label.toLowerCase() + ' card"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>';
-    dots.after(nav);
-    nav.insertBefore(dots, nav.children[1]);
-    var prev = nav.querySelector('.sw-prev'), next = nav.querySelector('.sw-next'), cnt = nav.querySelector('.sw-count b');
-    var idx = 0;
-    function step(){ return cards[0].getBoundingClientRect().width + parseFloat(getComputedStyle(track).columnGap || 12); }
-    function go(i){
-      i = Math.max(0, Math.min(n - 1, i));
-      track.scrollTo({ left: i * step(), behavior: reduce.matches ? 'auto' : 'smooth' });
-    }
-    function sync(){
-      var i = Math.min(n - 1, Math.round(track.scrollLeft / step()));
-      if (track.scrollLeft + track.clientWidth >= track.scrollWidth - 4) i = n - 1;
-      idx = i; cnt.textContent = i + 1;
-      prev.disabled = i === 0; next.disabled = i === n - 1;
-      dots.querySelectorAll('i').forEach(function(d, k){ d.classList.toggle('on', k === i); });
-      cards.forEach(function(c, k){ c.classList.toggle('sw-cur', k === i); });
-    }
-    prev.addEventListener('click', function(){ go(idx - 1); });
-    next.addEventListener('click', function(){ go(idx + 1); });
-    dots.addEventListener('click', function(e){
-      var d = e.target.closest('i'); if (!d) return;
-      go([].indexOf.call(dots.children, d));
+  try {
+    document.querySelectorAll('.pgrid').forEach(function(g){
+      g.classList.remove('swipe'); g.classList.add('plist');
+      g.removeAttribute('role'); g.removeAttribute('aria-label'); g.removeAttribute('tabindex');
+      var d = g.nextElementSibling;
+      if (d && d.classList.contains('swipe-dots')) d.remove();
     });
-    track.addEventListener('scroll', function(){ requestAnimationFrame(sync); }, { passive: true });
-    track.addEventListener('keydown', function(e){
-      if (e.target !== track) return;
-      if (e.key === 'ArrowRight') { e.preventDefault(); go(idx + 1); }
-      if (e.key === 'ArrowLeft') { e.preventDefault(); go(idx - 1); }
-    });
-    sync();
-    /* first time the slider comes into view on a phone: a small nudge shows it slides */
-    if ('IntersectionObserver' in window && !reduce.matches) {
-      var io = new IntersectionObserver(function(es){
-        es.forEach(function(en){
-          if (!en.isIntersecting || !MQ.matches || track.scrollLeft > 0) return;
-          io.disconnect();
-          setTimeout(function(){
-            track.scrollTo({ left: 56, behavior: 'smooth' });
-            setTimeout(function(){ if (track.scrollLeft < 80) track.scrollTo({ left: 0, behavior: 'smooth' }); }, 520);
-          }, 400);
-        });
-      }, { threshold: 0.6 });
-      io.observe(track);
-    }
-  }
-  function run(){ document.querySelectorAll('.pgrid.swipe').forEach(setup); }
-  try { run(); } catch (e) {}
-  if (MQ.addEventListener) MQ.addEventListener('change', function(){ try { run(); } catch (e) {} });
+    var top = document.getElementById('totop'), foot = document.querySelector('footer');
+    if (top && foot && !top.closest('main, footer, header, nav, aside, [role=region]')) foot.appendChild(top);
+  } catch (e) {}
 })();
