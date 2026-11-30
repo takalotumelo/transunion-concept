@@ -179,16 +179,71 @@ const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches,FAQ=[["Top q
   if (MQ.addEventListener) MQ.addEventListener('change', function(e){ apply(e.matches); });
 })();
 
-/* v42: on phones, member benefits are a simple tappable list instead of a slider */
+/* v43: on phones, member benefits are compact rows that slide by themselves (pausable) */
 (function(){
-  try {
-    document.querySelectorAll('.pgrid').forEach(function(g){
-      g.classList.remove('swipe'); g.classList.add('plist');
-      g.removeAttribute('role'); g.removeAttribute('aria-label'); g.removeAttribute('tabindex');
-      var d = g.nextElementSibling;
-      if (d && d.classList.contains('swipe-dots')) d.remove();
+  var MQ = window.matchMedia('(max-width: 640px)');
+  var RM = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var DELAY = 4000;
+  function setup(g){
+    if (g.dataset.auto) return; g.dataset.auto = 1;
+    g.classList.remove('swipe'); g.classList.add('plist', 'pauto');
+    var old = g.nextElementSibling; if (old && old.classList.contains('swipe-dots')) old.remove();
+    g.removeAttribute('tabindex'); g.setAttribute('role', 'region');
+    g.setAttribute('aria-roledescription', 'carousel');
+    g.setAttribute('aria-label', 'Member benefits');
+    var cards = [].slice.call(g.children), n = cards.length, idx = 0, timer = null, paused = RM.matches, hold = false;
+    cards.forEach(function(c, k){ c.setAttribute('aria-label', (k + 1) + ' of ' + n); });
+    var ctl = document.createElement('div'); ctl.className = 'pa-ctl';
+    ctl.innerHTML = '<div class="pa-dots"></div><span class="pa-count" aria-hidden="true"><b>1</b> / ' + n + '</span>' +
+      '<button type="button" class="pa-pp"></button>';
+    g.after(ctl);
+    var dotsBox = ctl.querySelector('.pa-dots'), pp = ctl.querySelector('.pa-pp'), cnt = ctl.querySelector('.pa-count b');
+    var dots = cards.map(function(c, k){
+      var b = document.createElement('button'); b.type = 'button';
+      b.setAttribute('aria-label', 'Show benefit ' + (k + 1) + ': ' + (c.querySelector('h3') || {}).textContent);
+      b.addEventListener('click', function(){ stop(true); go(k); });
+      dotsBox.appendChild(b); return b;
     });
+    var PAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
+    var PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+    function paint(){
+      pp.innerHTML = paused ? PLAY : PAUSE;
+      pp.setAttribute('aria-label', paused ? 'Play benefit slideshow' : 'Pause benefit slideshow');
+      ctl.classList.toggle('is-paused', paused);
+    }
+    function step(){ return cards[0].getBoundingClientRect().width + 12; }
+    function go(i){
+      idx = (i + n) % n;
+      g.scrollTo({ left: idx * step(), behavior: RM.matches ? 'auto' : 'smooth' });
+    }
+    function sync(){
+      var i = Math.min(n - 1, Math.round(g.scrollLeft / step()));
+      if (g.scrollLeft + g.clientWidth >= g.scrollWidth - 4) i = n - 1;
+      idx = i; cnt.textContent = i + 1;
+      dots.forEach(function(d, k){ d.classList.toggle('on', k === i); d.setAttribute('aria-current', k === i ? 'true' : 'false'); });
+    }
+    function tick(){ if (!paused && !hold && MQ.matches && !document.hidden) go(idx + 1); }
+    function start(){ clearInterval(timer); if (!paused) timer = setInterval(tick, DELAY); }
+    function stop(byUser){ if (byUser) { paused = true; paint(); } clearInterval(timer); }
+    pp.addEventListener('click', function(){ paused = !paused; paint(); paused ? stop() : (go(idx + 1), start()); });
+    /* hold still while someone is touching, hovering or using the keyboard inside it */
+    g.addEventListener('touchstart', function(){ stop(true); }, { passive: true });
+    g.addEventListener('pointerenter', function(){ hold = true; });
+    g.addEventListener('pointerleave', function(){ hold = false; });
+    g.addEventListener('focusin', function(){ hold = true; });
+    g.addEventListener('focusout', function(){ hold = false; });
+    g.addEventListener('scroll', function(){ requestAnimationFrame(sync); }, { passive: true });
+    /* only run while the section is on screen */
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function(es){ es.forEach(function(e){ hold = !e.isIntersecting; }); }, { threshold: 0.5 }).observe(g);
+    }
+    paint(); sync(); start();
+  }
+  function run(){ if (MQ.matches) document.querySelectorAll('.pgrid').forEach(setup); }
+  try {
+    run();
     var top = document.getElementById('totop'), foot = document.querySelector('footer');
     if (top && foot && !top.closest('main, footer, header, nav, aside, [role=region]')) foot.appendChild(top);
   } catch (e) {}
+  if (MQ.addEventListener) MQ.addEventListener('change', function(){ try { run(); } catch (e) {} });
 })();
