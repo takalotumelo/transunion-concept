@@ -22,7 +22,7 @@ Version 36 adds the 218 pages the live site has that earlier versions left out, 
 | `netlify.toml` | Security headers, long-term caching for `/assets/`, and `X-Robots-Tag: noindex` for the concept. |
 
 ## Light and dark mode
-The site follows the visitor's device: phones and computers set to dark mode get the dark theme automatically, everyone else gets the light one. An **Appearance** switch in the footer (Auto, Light, Dark) lets a visitor override it, and the choice is remembered in their browser. Both themes pass the same accessibility checks.
+The site opens in light mode for everyone, including visitors whose phone or computer is set to dark mode. An **Appearance** switch in the footer (Light, Dark, Match device) lets a visitor choose dark mode or follow their device instead, and the choice is remembered in their browser. Both themes pass the same accessibility checks.
 
 ## Video
 There are 75 TransUnion videos, placed on the pages where transunion.co.za has them, including the Be the Reason films and life-stage videos, summit sessions, webinars, product explainers and demos. Three careers videos live on YouTube and open there. They stream from transunion.co.za through a click-to-play player. Nothing downloads until someone presses play (the files are 9–130 MB), so page speed is unaffected. None of the live videos has captions, so add caption files (WebVTT) before launch.

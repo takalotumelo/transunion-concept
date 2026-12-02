@@ -127,3 +127,13 @@
  .fx-photo-m .ph-tag{left:auto;right:10px;top:10px;bottom:auto}
 }
 @media (max-width:640px){.fx-photo-m{aspect-ratio:16/11;max-height:34vh;margin-bottom:0}}
+
+/* v39: real social logos in the footer */
+.xf-socials{display:flex;gap:10px;margin-top:18px}
+.xf-soc{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:10px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:transform .15s ease,box-shadow .15s ease}
+.xf-soc:hover,.xf-soc:focus-visible{transform:translateY(-2px);box-shadow:0 6px 16px rgba(0,0,0,.28)}
+.xf-soc svg{width:22px;height:22px;display:block}
+/* v39: light is the default; dark only when chosen (or "Match device" on a dark device) */
+:root[data-theme=dark]{color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme]){color-scheme:dark}}
+.xfoot .xf-socials a.xf-soc{display:inline-flex!important;align-items:center!important;justify-content:center!important;padding:0!important;margin:0!important;width:42px!important;height:42px!important;line-height:0!important;min-height:0!important;background:#fff!important}.xfoot .xf-soc svg{width:22px!important;height:22px!important;flex:none}
